@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "oxc"],
+  "env": {
+    "browser": true
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "react/jsx-no-undef": "error",
+    "no-undef": "error",
+    "no-use-before-define": ["error", { "functions": false, "classes": true, "variables": true }]
+  },
+  "overrides": [
+    {
+      "files": ["api/**", "scripts/**", "tests/**", "test-events.mjs", "vite.config.js", "*.cjs", "convert.js", "import_auth.js", "update_images.js"],
+      "env": {
+        "node": true
+      }
+    }
+  ]
+}

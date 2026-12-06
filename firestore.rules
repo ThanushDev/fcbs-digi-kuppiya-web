@@ -1,0 +1,218 @@
+rules_version = '2';
+
+// Helper functions
+function isAuth() {
+  return request.auth != null;
+}
+
+function isSuperAdmin() {
+  return isAuth() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'super_admin';
+}
+
+function isAdmin() {
+  return isAuth() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'super_admin'];
+}
+
+function isOwner(userId) {
+  return isAuth() && request.auth.uid == userId;
+}
+
+// ─── Mentor Author helpers ───
+// The Author is a singleton. The explicit isAuthor field is authoritative once
+// set; legacy role/isOwner flags are only used for the one-time backfill path.
+function dataHasAuthorRole(data) {
+  return data.get('role', '') is string
+    && data.get('role', '').lower().matches('.*author.*');
+}
+
+function dataHasAuthorMarker(data) {
+  return data.get('isAuthor', false) == true
+    || data.get('is_author', false) == true
+    || data.get('isOwner', false) == true
+    || data.get('is_owner', false) == true;
+}
+
+function isExplicitAuthorDoc(data) {
+  return data.get('isAuthor', false) == true || data.get('is_author', false) == true;
+}
+
+function isLegacyAuthorDoc(data) {
+  return isExplicitAuthorDoc(data) || dataHasAuthorRole(data) || dataHasAuthorMarker(data);
+}
+
+function sourceMentorIsAuthor(mentorId) {
+  let mentorPath = /databases/$(database)/documents/mentors/$(mentorId);
+  return exists(mentorPath) && isLegacyAuthorDoc(get(mentorPath).data);
+}
+
+// Allow read if authenticated
+function isAuthRead() {
+  return isAuth();
+}
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ─── Users ─── */
+    match /users/{userId} {
+      // Anyone can create their own account (registration)
+      allow create: if isAuth() && request.auth.uid == userId;
+      // Users can read their own data; admins/super_admins can read all
+      allow read: if isOwner(userId) || isAdmin();
+      // Users can update their own non-role fields; super_admins can update anything
+      // First-time setup: allow student to claim super_admin if settings/setup doc doesn't exist
+      allow update: if (isOwner(userId) && (
+        request.resource.data.role == resource.data.role ||
+        (request.resource.data.role == 'super_admin' && resource.data.role == 'student' &&
+          !exists(/databases/$(database)/documents/settings/setup))
+      )) || isSuperAdmin();
+      // Only super admin can delete
+      allow delete: if isSuperAdmin();
+    }
+
+    /* ─── Semesters ─── */
+    match /semesters/{semesterId} {
+      allow read: if isAuthRead();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /* ─── Subjects ─── */
+    match /subjects/{subjectId} {
+      allow read: if isAuthRead();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /* ─── Chapters ─── */
+    match /chapters/{chapterId} {
+      allow read: if isAuthRead();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /* ─── Resources ─── */
+    match /resources/{resourceId} {
+      allow read: if isAuthRead();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /* ─── Quizzes ─── */
+    match /quizzes/{quizId} {
+      allow read: if isAuthRead();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /* ─── Questions ─── */
+    match /questions/{questionId} {
+      allow read: if isAuthRead();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /* ─── Attempts ─── */
+    match /attempts/{attemptId} {
+      // Students can read their own attempts; admins can read all
+      allow read: if isAuth() && (resource.data.userId == request.auth.uid || isAdmin());
+      // Only create if authenticated and userId matches
+      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    /* ─── Settings ─── */
+    match /settings/{settingId} {
+      allow read: if isAuthRead();
+      allow create: if isAuthRead();
+      allow update, delete: if isAdmin();
+    }
+
+    /* ─── Batch Permissions ─── */
+    match /batchPermissions/{batchId} {
+      allow read: if isAuthRead();
+      allow write: if isAdmin();
+    }
+
+    /* ─── Comments ─── */
+    match /comments/{commentId} {
+      allow read: if isAuthRead();
+      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
+      allow delete: if isAuth() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow update: if isAdmin();
+    }
+
+    /* ─── Mentors ─── */
+    // Authenticated read only (admin dashboard, student dashboard).
+    // Public read goes through publicMentors collection.
+    match /mentors/{mentorId} {
+      allow read: if isAuth();
+
+      // A normal create may never carry an Author marker or an Author role.
+      allow create: if isAdmin()
+        && !dataHasAuthorMarker(request.resource.data)
+        && !dataHasAuthorRole(request.resource.data);
+
+      allow update: if isAdmin() && (
+        // Explicitly locked Author: photo fields only.
+        (isExplicitAuthorDoc(resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['photoUrl', 'photoPublicId', 'updatedAt']))
+        ||
+        // Legacy Author before the one-time backfill: photo fields, or the
+        // isAuthor marker that turns the lock into an explicit one. isAuthor
+        // may only be set to true here, never removed.
+        (!isExplicitAuthorDoc(resource.data)
+          && isLegacyAuthorDoc(resource.data)
+          && (
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['photoUrl', 'photoPublicId', 'updatedAt'])
+            ||
+            (request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['isAuthor', 'photoUrl', 'photoPublicId', 'updatedAt'])
+              && request.resource.data.get('isAuthor', false) == true)
+          ))
+        ||
+        // Normal mentor: cannot be promoted to Author through an edit.
+        (!isLegacyAuthorDoc(resource.data)
+          && !dataHasAuthorMarker(request.resource.data)
+          && !dataHasAuthorRole(request.resource.data))
+      );
+
+      // The Author cannot be deleted, even before the explicit backfill.
+      allow delete: if isAdmin() && !isLegacyAuthorDoc(resource.data);
+    }
+
+    /* ─── Public Mentors (sanitized, public read) ─── */
+    // Logged-out visitors can read sanitized mentor data on the landing page.
+    // Admin-only write. The Author's public projection may be rewritten by the
+    // sync, but it can never be demoted or deleted.
+    match /publicMentors/{mentorId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && (!isExplicitAuthorDoc(request.resource.data) || sourceMentorIsAuthor(mentorId));
+      allow update: if isAdmin()
+        && (!isLegacyAuthorDoc(resource.data) || isLegacyAuthorDoc(request.resource.data))
+        && (!isExplicitAuthorDoc(request.resource.data) || sourceMentorIsAuthor(mentorId));
+      allow delete: if isAdmin() && !isLegacyAuthorDoc(resource.data);
+    }
+
+    /* ─── Events ─── */
+    // Public read only for published events. Drafts stay private.
+    // Admin-only write (create/update/delete/publish).
+    match /events/{eventId} {
+      allow read: if resource.data.status == 'published';
+      allow create, update, delete: if isAdmin();
+    }
+
+    /* ─── Site Settings: hero slogans (public landing content) ─── */
+    // ONE document so a landing visit costs one read. Public read; admin-only
+    // write with a shape check. The UI soft-caps at 300 slogans.
+    match /siteSettings/heroSlogans {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['intervalSeconds', 'slogans', 'updatedAt'])
+        && request.resource.data.intervalSeconds is int
+        && request.resource.data.intervalSeconds >= 2
+        && request.resource.data.intervalSeconds <= 60
+        && request.resource.data.slogans is list
+        && request.resource.data.slogans.size() <= 300
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isAdmin();
+    }
+  }
+}
