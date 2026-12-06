@@ -1,12 +1,15 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight } from 'lucide-react'
 
 import { scrollToId } from '../../lib/landing/data.js'
 import { HeroSlogan } from './HeroSlogan.jsx'
+import { AuthCtaButtons } from './AuthCtaButtons.jsx'
 import { HERO_HEADING_CLASS } from '../../lib/heroSlogans.js'
 
 const EASE = [0.23, 1, 0.32, 1]
+
+const HERO_CTA_CLASS =
+  'bg-brand group inline-flex items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-[15px] font-semibold transition-[transform,filter] duration-150 hover:brightness-105 active:scale-[0.97]'
 
 export function Hero({ onAuth, introDelay = 0 }) {
   const rise = (delay) => ({
@@ -33,13 +36,12 @@ export function Hero({ onAuth, introDelay = 0 }) {
         </motion.p>
 
         <motion.div {...rise(0.12)} className="mt-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-          <button
-            onClick={() => onAuth('register')}
-            className="bg-brand group inline-flex items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-[15px] font-semibold transition-[transform,filter] duration-150 hover:brightness-105 active:scale-[0.97]"
-          >
-            Create Account
-            <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
-          </button>
+          <AuthCtaButtons
+            createClassName={HERO_CTA_CLASS}
+            containerClassName="flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
+            onRegister={() => onAuth('register')}
+            withArrow
+          />
           <button
             onClick={() => scrollToId('tools')}
             className="glass inline-flex items-center justify-center rounded-xl px-7 py-3.5 text-[15px] font-semibold text-fg transition-[border-color,background-color] duration-150 hover:border-white/20"

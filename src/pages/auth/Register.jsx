@@ -6,6 +6,7 @@ import { DEPARTMENTS } from '../../utils/constants'
 import { validateEmail, validateMobile, validateRegNumber, validatePassword } from '../../utils/validators'
 import useFaceVerification from '../../hooks/useFaceVerification'
 import { User, Mail, Phone, CreditCard, BookOpen, CalendarDays, Lock, Eye, EyeOff, Upload, ArrowLeft, ScanFace, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react'
+import { BackToHomeButton } from '../../components/auth/BackToHomeButton'
 import logo from '../../assets/logo.png'
 import { collection, getDocs, query, where } from 'firebase/firestore'
 import { db } from '../../services/firebase'
@@ -148,6 +149,10 @@ export default function Register() {
       <div className="relative w-full max-w-lg z-10 my-auto max-h-[98vh] overflow-y-auto no-scrollbar">
         <div className="bg-white/80 backdrop-blur-2xl rounded-3xl shadow-2xl shadow-slate-300/60 border border-slate-300/70 p-5 md:p-7 relative overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-indigo-300 to-transparent" />
+
+          <div className="mb-3 flex justify-start">
+            <BackToHomeButton />
+          </div>
 
           <div className="mb-4 text-center">
             <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center">

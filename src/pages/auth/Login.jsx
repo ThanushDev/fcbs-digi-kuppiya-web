@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { loginUser, resetPassword } from '../../services/auth'
 import { useToast } from '../../contexts/ToastContext'
 import { Eye, EyeOff, Mail, Lock, MessageCircle, Mail as MailIcon, X, HelpCircle } from 'lucide-react'
+import { BackToHomeButton } from '../../components/auth/BackToHomeButton'
 
 // Images Import - දැන් ඔක්කොම තියෙන්නේ .png විදිහට
 import logo from '../../assets/logo.png'
@@ -130,6 +131,10 @@ export default function Login() {
       <div className="relative w-full max-w-md z-10 my-auto">
         <div className="bg-white/80 backdrop-blur-2xl rounded-3xl shadow-2xl shadow-slate-300/60 border border-slate-300/70 p-6 md:p-8 relative overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-indigo-300 to-transparent" />
+
+          <div className="mb-3 flex justify-start">
+            <BackToHomeButton />
+          </div>
 
           <div className="mb-4 text-center">
             <AnimatedAvatar state={avatarState} />

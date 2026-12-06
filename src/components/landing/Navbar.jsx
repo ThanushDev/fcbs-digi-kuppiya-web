@@ -3,9 +3,15 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 
 import { LogoMark } from './Logo.jsx'
+import { AuthCtaButtons } from './AuthCtaButtons.jsx'
 import { NAV_LINKS, scrollToId } from '../../lib/landing/data.js'
 
 const EASE = [0.23, 1, 0.32, 1]
+
+const NAV_CTA_CLASS =
+  'bg-brand whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-[transform,filter] hover:brightness-105 duration-150 active:scale-[0.97]'
+
+const NAV_MOBILE_CTA_CLASS = 'bg-brand rounded-xl py-3 text-sm font-semibold'
 
 export function Navbar({ onAuth }) {
   const [scrolled, setScrolled] = useState(false)
@@ -52,18 +58,11 @@ export function Navbar({ onAuth }) {
         </ul>
 
         <div className="hidden shrink-0 items-center gap-2 md:flex">
-          <button
-            onClick={() => onAuth('login')}
-            className="whitespace-nowrap rounded-xl border border-line-strong px-4 py-2 text-sm font-semibold text-fg transition-[background-color,border-color] duration-150 hover:border-white/30 hover:bg-white/5"
-          >
-            Sign In
-          </button>
-          <button
-            onClick={() => onAuth('register')}
-            className="bg-brand whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-[transform,filter] hover:brightness-105 duration-150 active:scale-[0.97]"
-          >
-            Create Account
-          </button>
+          <AuthCtaButtons
+            createClassName={NAV_CTA_CLASS}
+            containerClassName="flex items-center gap-2"
+            onRegister={() => onAuth('register')}
+          />
           <button
             onClick={() => setOpen((v) => !v)}
             className="ml-1 rounded-lg p-2 text-fg hover:bg-white/5 lg:hidden"
@@ -103,25 +102,15 @@ export function Navbar({ onAuth }) {
                 </li>
               ))}
             </ul>
-            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-line pt-3 md:hidden">
-              <button
-                onClick={() => {
-                  setOpen(false)
-                  onAuth('login')
-                }}
-                className="rounded-xl border border-line-strong py-3 text-sm font-semibold text-fg"
-              >
-                Sign In
-              </button>
-              <button
-                onClick={() => {
+            <div className="mt-2 flex flex-col gap-2 border-t border-line pt-3 md:hidden">
+              <AuthCtaButtons
+                createClassName={NAV_MOBILE_CTA_CLASS}
+                containerClassName="flex flex-col gap-2"
+                onRegister={() => {
                   setOpen(false)
                   onAuth('register')
                 }}
-                className="bg-brand rounded-xl py-3 text-sm font-semibold"
-              >
-                Create Account
-              </button>
+              />
             </div>
           </motion.div>
         )}
