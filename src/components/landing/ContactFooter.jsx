@@ -66,7 +66,7 @@ export function ContactFooter() {
               <span className="font-display text-base font-bold text-fg">FCBS Digi Kuppiya</span>
             </div>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
-              The FCBS Digi Kuppiya of the Faculty of Communication & Business Studies — built by students, for students.
+              The FCBS Digi Kuppiya of the Faculty of Communication & Business Studies — Developed by 22/23 FCBS.
             </p>
           </div>
           <div>
