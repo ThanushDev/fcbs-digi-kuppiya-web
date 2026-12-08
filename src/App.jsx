@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { ToastProvider } from './contexts/ToastContext'
 import { AdsProvider } from './contexts/AdsContext'
 import { ProtectedRoute, PublicOnlyRoute } from './components/layout/ProtectedRoute'
+import { AnalyticsTracker } from './components/routing/PageViewReporter'
 import AdminLayout from './components/layout/AdminLayout'
 import StudentLayout from './components/layout/StudentLayout'
 import Login from './pages/auth/Login'
@@ -73,6 +74,7 @@ export default function App() {
 
   return (
     <ThemeProvider>
+      <AnalyticsTracker />
       <AuthProvider>
         <ToastProvider>
           <AdsProvider>

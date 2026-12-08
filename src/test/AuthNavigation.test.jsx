@@ -91,7 +91,7 @@ function renderNavbar() {
 
 function expectMatchingPair() {
   const createButtons = screen.getAllByRole('button', { name: 'Create Account' })
-  const loginLinks = screen.getAllByRole('link', { name: 'Already have an account?' })
+  const loginLinks = screen.getAllByRole('link', { name: 'Login Here' })
 
   expect(createButtons.length).toBeGreaterThan(0)
   expect(loginLinks).toHaveLength(createButtons.length)
@@ -143,7 +143,7 @@ describe('Home link on auth pages', () => {
   })
 })
 
-describe('Landing "Create Account" / "Already have an account?" pair', () => {
+describe('Landing "Create Account" / "Login Here" pair', () => {
   it('renders the matching pair in the hero and keeps Explore Tools', () => {
     renderHero()
 
@@ -154,7 +154,7 @@ describe('Landing "Create Account" / "Already have an account?" pair', () => {
   it('navigates to the login route from the hero pair', () => {
     renderHero()
 
-    fireEvent.click(screen.getByRole('link', { name: 'Already have an account?' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Login Here' }))
 
     expect(screen.getByText('Login route')).toBeInTheDocument()
   })
@@ -193,7 +193,7 @@ describe('Landing "Create Account" / "Already have an account?" pair', () => {
     renderHero()
 
     expect(screen.queryByRole('button', { name: 'Create Account' })).toBeNull()
-    expect(screen.queryByRole('link', { name: 'Already have an account?' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Login Here' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Explore Tools' })).toBeInTheDocument()
   })
 })

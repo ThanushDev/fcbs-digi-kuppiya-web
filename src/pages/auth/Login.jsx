@@ -4,6 +4,7 @@ import { loginUser, resetPassword } from '../../services/auth'
 import { useToast } from '../../contexts/ToastContext'
 import { Eye, EyeOff, Mail, Lock, MessageCircle, Mail as MailIcon, X, HelpCircle } from 'lucide-react'
 import { BackToHomeButton } from '../../components/auth/BackToHomeButton'
+import { trackEvent } from '../../lib/optionalFeatures'
 
 // Images Import - දැන් ඔක්කොම තියෙන්නේ .png විදිහට
 import logo from '../../assets/logo.png'
@@ -81,6 +82,7 @@ export default function Login() {
     
     try {
       await loginUser(form.email, form.password)
+      trackEvent('login', { method: 'password' })
       showToast('Signed in successfully', 'success')
       navigate('/dashboard')
     } catch (err) {

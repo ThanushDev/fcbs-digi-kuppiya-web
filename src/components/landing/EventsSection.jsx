@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Images } from 'lucide-react'
 
 import { getPublicEvents } from '../../services/firestore.js'
+import { trackEvent } from '../../lib/optionalFeatures'
 import { cloudinaryUrl } from '../../lib/eventsCloudinary.js'
 import { EventModal } from './EventModal.jsx'
 import { EventsStrip } from './EventsStrip.jsx'
@@ -62,6 +63,11 @@ export function EventsSection() {
       next > prev || (prev === events.length - 1 && next === 0) ? 1 : -1
     )
     setIndex((next + events.length) % events.length)
+  }
+
+  const openAlbum = (event) => {
+    trackEvent('view_event_album', { event_id: event?.id })
+    setOpenEvent(event)
   }
 
   useEffect(() => {
@@ -201,7 +207,7 @@ export function EventsSection() {
                   }, 0)
                 }}
                 onClick={() => {
-                  if (!dragged.current) setOpenEvent(ev)
+                  if (!dragged.current) openAlbum(ev)
                 }}
                 className="group absolute inset-0 block h-full w-full cursor-pointer text-left"
                 aria-label={`Open ${ev.name}`}
@@ -258,7 +264,7 @@ export function EventsSection() {
           <EventsStrip
             events={events.slice(0, visibleCount)}
             activeIndex={index}
-            onCardClick={(e, i) => (i === index ? setOpenEvent(e) : go(i))}
+            onCardClick={(e, i) => (i === index ? openAlbum(e) : go(i))}
           />
         </div>
         </div>

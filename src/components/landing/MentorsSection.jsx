@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 
 import { getPublicMentors } from '../../services/firestore.js'
+import { trackEvent } from '../../lib/optionalFeatures'
 import { departmentLabel, normalizeMentor } from '../../lib/mentor.js'
 import { MentorAvatar } from './MentorAvatar.jsx'
 
@@ -17,6 +18,7 @@ export function MentorsSection() {
 
   const openMentor = (mentor, trigger) => {
     triggerRef.current = trigger || null
+    trackEvent('mentor_profile_open')
     setSelectedMentor(mentor)
   }
 

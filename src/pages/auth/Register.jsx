@@ -7,6 +7,7 @@ import { validateEmail, validateMobile, validateRegNumber, validatePassword } fr
 import useFaceVerification from '../../hooks/useFaceVerification'
 import { User, Mail, Phone, CreditCard, BookOpen, CalendarDays, Lock, Eye, EyeOff, Upload, ArrowLeft, ScanFace, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react'
 import { BackToHomeButton } from '../../components/auth/BackToHomeButton'
+import { trackEvent } from '../../lib/optionalFeatures'
 import logo from '../../assets/logo.png'
 import { collection, getDocs, query, where } from 'firebase/firestore'
 import { db } from '../../services/firebase'
@@ -120,6 +121,7 @@ export default function Register() {
         batch: form.batch, regNumber: form.regNumber,
         photoFile: photo
       })
+      trackEvent('sign_up', { method: 'password' })
       showToast('Account created successfully! Please sign in.', 'success')
       navigate('/login')
     } catch (err) {
