@@ -452,11 +452,11 @@ export default function Dashboard() {
     setChatInput('')
     setIsChatLoading(true)
 
-    const groqApiKey = import.meta.env.VITE_GROQ_API_KEY;
+    const groqApiKey = import.meta.env.GROQ_API_KEY;
 
     try {
       if (!groqApiKey) {
-        throw new Error("Groq API Key missing! Please configure VITE_GROQ_API_KEY.");
+        throw new Error("Groq API Key missing! Please configure GROQ_API_KEY.");
       }
 
       const formattedMessages = updatedMessages.map(m => ({

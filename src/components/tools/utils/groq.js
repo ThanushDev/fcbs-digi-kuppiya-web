@@ -1,15 +1,15 @@
 /**
  * Shared Groq API client for the Tools Hub writing utilities.
- * Reuses the project's existing VITE_GROQ_API_KEY environment variable.
+ * Reuses the project's existing GROQ_API_KEY environment variable.
  * Never hardcodes an API key.
  */
 
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions'
 
 export async function callGroq(messages, options = {}) {
-  const apiKey = import.meta.env.VITE_GROQ_API_KEY
+  const apiKey = import.meta.env.GROQ_API_KEY
   if (!apiKey) {
-    throw new Error('Groq API key is not configured. Set VITE_GROQ_API_KEY in your environment.')
+    throw new Error('Groq API key is not configured. Set GROQ_API_KEY in your environment.')
   }
 
   const response = await fetch(GROQ_API_URL, {

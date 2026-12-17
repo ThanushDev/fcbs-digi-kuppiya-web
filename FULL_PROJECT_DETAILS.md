@@ -51,7 +51,7 @@ Complete read-only audit report. Generated 2026-08-11. No source files were modi
 - Cloudinary (elsewhere):
   - `VITE_CLOUDINARY_CLOUD_NAME`
   - `VITE_CLOUDINARY_UPLOAD_PRESET`
-- Groq (Dashboard AI): `VITE_GROQ_API_KEY`.
+- Groq (Dashboard AI): `GROQ_API_KEY`.
 
 ### 2.2 Auth service (`src/services/auth.js`)
 - **Login**: by email **or** registration number. Reg-number login does a Firestore lookup on `users` to find the email, then `signInWithEmailAndPassword`.
@@ -93,7 +93,7 @@ Complete read-only audit report. Generated 2026-08-11. No source files were modi
 - Legacy external links still present: `../qindex.php`, `../atdbms/index.html`, `../gpa/index.php`, `../ca/index.html`, `../finance/index.php`.
 
 ### 3.3 Student Dashboard (`src/pages/student/Dashboard.jsx`)
-- Semester cards with color themes (per-semester theme arrays), batch-permission gating via `getBatchPermission`, live recent-comments feed (`getCommentsLive`), notices, **Groq AI assistant** (`VITE_GROQ_API_KEY`) chat box, and `MentorsSection`.
+- Semester cards with color themes (per-semester theme arrays), batch-permission gating via `getBatchPermission`, live recent-comments feed (`getCommentsLive`), notices, **Groq AI assistant** (`GROQ_API_KEY`) chat box, and `MentorsSection`.
 - **MentorsSection** (`src/components/dashboard/MentorsSection.jsx`): hardcoded 13 mentor cards (author + subject tutors) with Cloudinary avatars, auto-rotating every 4s, dot navigation.
 
 ### 3.4 Admin Dashboard (`src/pages/admin/AdminDashboard.jsx`)
@@ -183,7 +183,7 @@ Complete read-only audit report. Generated 2026-08-11. No source files were modi
 Accessed via `/dashboard/tools/:toolKey`. Full-screen iframe wrapper with back button.
 
 ### 5.2 Groq AI assistant
-- `src/pages/student/Dashboard.jsx` — chat widget calling Groq (via `VITE_GROQ_API_KEY`) for Q&A/study help.
+- `src/pages/student/Dashboard.jsx` — chat widget calling Groq (via `GROQ_API_KEY`) for Q&A/study help.
 
 ### 5.3 Gemini question generator
 - `src/pages/admin/QuizEditor.jsx` — generates quiz questions from a topic using `@google/generative-ai`.
