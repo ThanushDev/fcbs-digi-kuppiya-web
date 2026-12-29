@@ -4,7 +4,7 @@ import { initializeApp, deleteApp } from 'firebase/app'
 import { getAuth, createUserWithEmailAndPassword } from 'firebase/auth'
 import { db, firebaseConfig } from '../../services/firebase' 
 import { useAuth } from '../../contexts/AuthContext'
-import { ShieldAlert, Sparkles, Key, Trash2, UserCog } from 'lucide-react'
+import { ShieldAlert, Sparkles, Key, Trash2, UserCog, Eye, EyeOff, Copy } from 'lucide-react'
 
 export default function AdminManagement() {
   const { userData } = useAuth()
@@ -17,6 +17,16 @@ export default function AdminManagement() {
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const [showPassword, setShowPassword] = useState(false)
+  const [created, setCreated] = useState(null)
+
+  const generatePassword = () => {
+    const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#$%'
+    const bytes = crypto.getRandomValues(new Uint32Array(12))
+    setPassword(Array.from(bytes, (n) => chars[n % chars.length]).join(''))
+    setShowPassword(true)
+  }
 
   // Check if current user is super_admin
   const isSuperAdmin = userData?.role === 'super_admin'
@@ -72,7 +82,8 @@ export default function AdminManagement() {
         createdAt: new Date().toISOString()
       })
 
-      alert('New admin account created successfully!')
+      setCreated({ email, password })
+      setShowPassword(false)
       setEmail('')
       setPassword('')
       setFirstName('')
@@ -154,9 +165,16 @@ export default function AdminManagement() {
 
           <div className="space-y-1">
             <label className="text-xs font-semibold text-gray-600">Password</label>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required
-              placeholder="******" minLength={6}
-              className="input-field" />
+            <div className="flex gap-2">
+              <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required
+                placeholder="At least 6 characters" minLength={6} autoComplete="new-password"
+                className="input-field flex-1 min-w-0" />
+              <button type="button" onClick={() => setShowPassword(!showPassword)} className="btn-ghost"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+              <button type="button" onClick={generatePassword} className="btn-ghost">Generate</button>
+            </div>
           </div>
 
           <div className="md:col-span-2 flex justify-end pt-2">
@@ -167,6 +185,24 @@ export default function AdminManagement() {
           </div>
         </form>
       </div>
+
+      {created && (
+        <div className="card flex flex-wrap items-center justify-between gap-3" role="status">
+          <div className="text-sm min-w-0">
+            <p className="font-bold">Admin account created. Copy these details now.</p>
+            <p className="break-all">Email: {created.email}</p>
+            <p className="break-all">Password: {created.password}</p>
+          </div>
+          <div className="flex gap-2">
+            <button type="button" className="btn-primary"
+              onClick={() => navigator.clipboard.writeText(`Email: ${created.email}\nPassword: ${created.password}`)
+                .then(() => alert('Copied'), () => alert('Copy failed. Select the text and copy it.'))}>
+              <Copy className="w-4 h-4 inline mr-1" /> Copy
+            </button>
+            <button type="button" className="btn-ghost" onClick={() => setCreated(null)}>Done</button>
+          </div>
+        </div>
+      )}
 
       {/* Current Admins List */}
       <div>

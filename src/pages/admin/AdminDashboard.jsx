@@ -3,7 +3,8 @@ import { collection, getDocs, query, where, addDoc, deleteDoc, doc } from 'fireb
 import { db } from '../../services/firebase'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAds } from '../../contexts/AdsContext'
-import { Bell, ClipboardList, Trash2, Rocket } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Bell, ClipboardList, Trash2, Rocket, BookOpen, BookText, FileText, Video, Calendar, Clock, FileSpreadsheet, UserRound } from 'lucide-react'
 
 export default function AdminDashboard() {
   const { userData } = useAuth()
@@ -112,31 +113,47 @@ export default function AdminDashboard() {
     }
   }
 
+  const total = stats.users || 1
+  const actions = [
+    ['/admin/semesters', 'Semesters', BookOpen], ['/admin/subjects', 'Subjects', BookText],
+    ['/admin/chapters', 'Chapters', FileText], ['/admin/videos', 'Videos', Video],
+    ['/admin/exam-results', 'Exam results', FileSpreadsheet], ['/admin/timetable', 'Timetable', Clock],
+    ['/admin/events', 'Events', Calendar], ['/admin/mentors', 'Mentors', UserRound],
+  ]
+
   return (
-    <div className="space-y-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-        <p className="text-sm text-gray-400">Welcome back, {userData?.firstName || 'Admin'}</p>
-      </div>
-
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {[
-          { label: 'Total Users', value: stats.users, color: 'from-[#4f46e5] to-[#7c3aed]' },
-          { label: 'BMS Students', value: stats.bms, color: 'from-[#059669] to-[#10b981]' },
-          { label: 'LCS Students', value: stats.lcs, color: 'from-[#d97706] to-[#f59e0b]' },
-          { label: 'Semesters', value: stats.semesters, color: 'from-[#dc2626] to-[#ef4444]' },
-          { label: 'Subjects', value: stats.subjects, color: 'from-[#2563eb] to-[#3b82f6]' },
-        ].map((s) => (
-          <div key={s.label} className={`rounded-2xl bg-gradient-to-br ${s.color} p-5 shadow-lg`}>
-            <p className="text-sm font-medium text-white/80">{s.label}</p>
-            <p className="mt-1 text-4xl font-bold text-white">{s.value}</p>
+    <div className="adx">
+      <section className="adx-hero">
+        <div>
+          <h1>Welcome back, {userData?.firstName || 'Admin'}</h1>
+          <p className="adx-total">{stats.users}</p>
+          <p>Total users</p>
+        </div>
+        <div className="adx-split">
+          <div className="adx-bar" aria-hidden="true">
+            <i style={{ width: `${(stats.bms / total) * 100}%`, background: '#5eead4' }} />
+            <i style={{ width: `${(stats.lcs / total) * 100}%`, background: '#fbbf24' }} />
           </div>
-        ))}
-      </div>
+          <dl>
+            {[['BMS students', stats.bms, '#5eead4'], ['LCS students', stats.lcs, '#fbbf24'], ['Semesters', stats.semesters], ['Subjects', stats.subjects]].map(([label, value, dot]) => (
+              <div key={label}>
+                <dt>{dot && <span style={{ background: dot }} />}{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
-      <div className="grid gap-6 md:grid-cols-2 mt-8">
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-bold text-gray-900 mb-4"><Bell className="w-4 h-4 inline" /> Broadcast New Notification / Zoom</h2>
+      <nav className="adx-actions" aria-label="Content management">
+        {actions.map(([to, label, Icon]) => (
+          <Link key={to} to={to}><Icon className="w-5 h-5" />{label}</Link>
+        ))}
+      </nav>
+
+      <div className="adx-grid">
+        <section className="card adx-panel">
+          <h2><Bell className="w-4 h-4" /> Broadcast notification or Zoom</h2>
           <form onSubmit={handleNotificationSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1">Notification Title</label>
@@ -189,10 +206,9 @@ export default function AdminDashboard() {
               {submitting ? 'Broadcasting...' : <><Rocket className="w-3.5 h-3.5" /> Broadcast Announcement</>}
             </button>
           </form>
-        </div>
-
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm flex flex-col">
-          <h2 className="text-lg font-bold text-gray-900 mb-4"><ClipboardList className="w-4 h-4 inline" /> Active Broadcasts ({notifications.length})</h2>
+        </section>
+        <section className="card adx-panel">
+          <h2><ClipboardList className="w-4 h-4" /> Active broadcasts ({notifications.length})</h2>
           <div className="space-y-3 flex-grow overflow-y-auto max-h-[340px] pr-1">
             {notifications.length === 0 ? (
               <p className="text-xs text-gray-400 text-center py-8">No active notifications found.</p>
@@ -214,12 +230,7 @@ export default function AdminDashboard() {
               ))
             )}
           </div>
-        </div>
-      </div>
-
-      <div className="mt-8 rounded-xl border border-gray-200 bg-white p-8 text-center">
-        <h2 className="mb-2 text-lg font-semibold text-gray-900">Content Management</h2>
-        <p className="text-gray-400">Use the sidebar to manage Semesters, Subjects, Chapters, and Resources.</p>
+        </section>
       </div>
     </div>
   )

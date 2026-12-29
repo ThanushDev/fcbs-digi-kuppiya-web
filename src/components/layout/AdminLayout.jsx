@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { logoutUser } from '../../services/auth'
 import {
@@ -7,15 +7,28 @@ import {
   MessageSquare, Users, UserCog, BarChart3, Settings, LogOut, User, Menu, X,
   ChevronRight, Shield, FileSpreadsheet, UserRound, Clock, Calendar, Sparkles
 } from 'lucide-react'
+import './admin-theme.css'
 import logo from '../../assets/logo.png'
 import AdPopupModal from '../ads/AdPopupModal'
 
 export default function AdminLayout() {
   const { userData } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const profileRef = useRef(null)
+
+  const [search, setSearch] = useState(null) // null = closed
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearch('') }
+      if (e.key === 'Escape') setSearch(null)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
+  const go = (to) => { setSearch(null); navigate(to) }
 
   const isSuperAdmin = userData?.role === 'super_admin'
 
@@ -58,8 +71,15 @@ export default function AdminLayout() {
     { to: '/admin/timetable', label: 'Timetable', show: true, icon: Clock },
   ]
 
+  const groups = [
+    ['Overview', ['/admin']],
+    ['Academic content', ['/admin/semesters','/admin/subjects','/admin/chapters','/admin/past-papers','/admin/short-notes','/admin/videos','/admin/quizzes','/admin/documents']],
+    ['Students', ['/admin/exam-results','/admin/timetable','/admin/batches','/admin/comments','/admin/super/users']],
+    ['Website', ['/admin/mentors','/admin/hero-slogans','/admin/events','/admin/ads']],
+  ]
+
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-gradient-to-br from-slate-50 via-white to-indigo-50/20">
+    <div className="admin-theme flex h-screen w-screen overflow-hidden bg-gradient-to-br from-slate-50 via-white to-indigo-50/20">
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-30 bg-black/20 backdrop-blur-sm md:hidden" onClick={() => setSidebarOpen(false)} />
@@ -78,17 +98,18 @@ export default function AdminLayout() {
 
         {/* Nav */}
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5 no-scrollbar">
-          {navItems.filter(item => item.show).map((item) => {
-            const Icon = item.icon
-            return (
-              <NavLink key={item.to} to={item.to} end={item.to === '/admin'}
-                onClick={() => setSidebarOpen(false)}
-                className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
-                <Icon className="w-4 h-4 shrink-0" />
-                {item.label}
-              </NavLink>
-            )
-          })}
+          {groups.map(([title, paths]) => (
+            <div key={title}>
+              <p className="nav-group">{title}</p>
+              {paths.map((p) => navItems.find((i) => i.to === p)).filter((i) => i?.show).map(({ to, label, icon: Icon }) => (
+                <NavLink key={to} to={to} end={to === '/admin'} onClick={() => setSidebarOpen(false)}
+                  className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+                  <Icon className="w-4 h-4 shrink-0" />
+                  {label}
+                </NavLink>
+              ))}
+            </div>
+          ))}
 
           {isSuperAdmin && (
             <>
@@ -120,7 +141,9 @@ export default function AdminLayout() {
             <Menu className="h-5 w-5" />
           </button>
 
-          <div className="hidden md:block" />
+          <p className="hidden md:block text-base font-bold">{navItems.find((i) => i.to === pathname)?.label || 'Admin panel'}</p>
+
+          <button type="button" className="cmdk-open" onClick={() => setSearch('')}>Search pages (Ctrl+K)</button>
 
           {/* Profile avatar dropdown */}
           <div className="relative" ref={profileRef}>
@@ -154,6 +177,18 @@ export default function AdminLayout() {
           <Outlet />
         </main>
       </div>
+      {search !== null && (
+        <div className="cmdk" onClick={() => setSearch(null)}>
+          <div role="dialog" aria-label="Search pages" onClick={(e) => e.stopPropagation()}>
+            <form onSubmit={(e) => { e.preventDefault(); const hit = navItems.find((i) => i.show && i.label.toLowerCase().includes(search.toLowerCase())); if (hit) go(hit.to) }}>
+              <input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Where do you want to go?" />
+            </form>
+            {navItems.filter((i) => i.show && i.label.toLowerCase().includes(search.toLowerCase())).map((i) => (
+              <button type="button" key={i.to} onClick={() => go(i.to)}>{i.label}</button>
+            ))}
+          </div>
+        </div>
+      )}
       <AdPopupModal />
     </div>
   )
