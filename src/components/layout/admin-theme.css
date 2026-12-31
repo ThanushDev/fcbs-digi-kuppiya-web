@@ -45,3 +45,9 @@
 .cmdk button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:10px}
 .cmdk button:is(:hover,:focus-visible){background:#7c5cff;color:#fff}
 .cmdk-open{margin-left:auto;margin-right:12px;padding:8px 14px;border:1px solid #3a3558;border-radius:99px;font-size:13px;color:#a9a4c6}
+
+/* translucent white and glass surfaces used by some pages */
+.admin-theme :is([class*="bg-white/70"],[class*="bg-white/80"],[class*="bg-white/90"],.glass,.glass-panel,.glass-lift,.glass-ai){background:#1c1930;border-color:#2f2a4a;backdrop-filter:none}
+.admin-theme [class*="via-white"]{background-image:none}
+/* keep switch knobs and dots white */
+.admin-theme main .rounded-full.bg-white{background:#fff;border:0}
